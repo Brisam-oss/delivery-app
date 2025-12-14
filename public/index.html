@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Sistema de Entregas</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        /* Estilos adicionales para productos en pedidos */
+        .product-input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            align-items: center;
+        }
+
+        .product-list {
+            list-style: none;
+            padding: 0;
+            margin-bottom: 15px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            max-height: 150px;
+            overflow-y: auto;
+            background-color: #f9f9f9;
+        }
+
+        .product-list li {
+            padding: 8px 10px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .product-list li:last-child {
+            border-bottom: none;
+        }
+
+        .product-list .remove-btn {
+            background: none;
+            border: none;
+            color: red;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        .user-info {
+            padding: 20px;
+            border-top: 1px solid #eee;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .user-name {
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .user-email {
+            font-size: 12px;
+            color: #666;
+        }
+
+        .logout-btn {
+            margin-top: 10px;
+            padding: 8px 16px;
+            background: #dc3545;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            width: 100%;
+        }
+
+        .logout-btn:hover {
+            background: #c82333;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="logo">🚚 Sistema de Entregas</div>
+        <nav>
+            <a href="#dashboard" class="nav-item active" onclick="showSection('dashboard')">
+                📊 Dashboard
+            </a>
+            <a href="#zonas" class="nav-item" onclick="showSection('zonas')">
+                🗺️ Zonas
+            </a>
+            <a href="#repartidores" class="nav-item" onclick="showSection('repartidores')">
+                🚴 Repartidores
+            </a>
+            <a href="#pedidos" class="nav-item" onclick="showSection('pedidos')">
+                📦 Pedidos
+            </a>
+            <a href="#productos" class="nav-item" onclick="showSection('productos')">
+                🍔 Productos
+            </a>
+        </nav>
+
+        <!-- Información del usuario -->
+        <div class="user-info">
+            <img id="userAvatar" src="" alt="Avatar" class="avatar">
+            <div style="text-align: center; width: 100%;">
+                <div id="userName" class="user-name"></div>
+                <div id="userEmail" class="user-email"></div>
+            </div>
+            <button onclick="logout()" class="logout-btn">Cerrar Sesión</button>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+
+        <!-- Dashboard Section -->
+        <section id="dashboard-section" class="content-section active">
+            <h1>📊 Dashboard</h1>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">📦</div>
+                    <div class="stat-info">
+                        <div class="stat-value" id="totalPedidos">0</div>
+                        <div class="stat-label">Total Pedidos</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">🚴</div>
+                    <div class="stat-info">
+                        <div class="stat-value" id="totalRepartidores">0</div>
+                        <div class="stat-label">Repartidores</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">🗺️</div>
+                    <div class="stat-info">
+                        <div class="stat-value" id="totalZonas">0</div>
+                        <div class="stat-label">Zonas</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">🍔</div>
+                    <div class="stat-info">
+                        <div class="stat-value" id="totalProductos">0</div>
+                        <div class="stat-label">Productos</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Zonas Section -->
+        <section id="zonas-section" class="content-section">
+            <div class="section-header">
+                <h1>🗺️ Zonas de Entrega</h1>
+                <button class="btn btn-primary" onclick="abrirModalZona()">+ Nueva Zona</button>
+            </div>
+
+            <div class="table-container">
+                <table id="tablaZonas">
+                    <thead>
+                        <tr>
+                            <th>Nombre</th>
+                            <th>Descripción</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td colspan="4">Cargando...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Repartidores Section -->
+        <section id="repartidores-section" class="content-section">
+            <div class="section-header">
+                <h1>🚴 Repartidores</h1>
+                <button class="btn btn-primary" onclick="abrirModalRepartidor()">+ Nuevo Repartidor</button>
+            </div>
+
+            <div class="table-container">
+                <table id="tablaRepartidores">
+                    <thead>
+                        <tr>
+                            <th>Nombre</th>
+                            <th>Teléfono</th>
+                            <th>Zona</th>
+                            <th>Vehículo</th>
+                            <th>Disponible</th>
+                            <th>Entregas</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td colspan="7">Cargando...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Pedidos Section -->
+        <section id="pedidos-section" class="content-section">
+            <div class="section-header">
+                <h1>📦 Pedidos</h1>
+                <button class="btn btn-primary" onclick="abrirModalPedido()">+ Nuevo Pedido</button>
+            </div>
+
+            <div class="table-container">
+                <table id="tablaPedidos">
+                    <thead>
+                        <tr>
+                            <th>Cliente</th>
+                            <th>Dirección</th>
+                            <th>Zona</th>
+                            <th>Total</th>
+                            <th>Estado</th>
+                            <th>Repartidor</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td colspan="7">Cargando...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Productos Section -->
+        <section id="productos-section" class="content-section">
+            <div class="section-header">
+                <h1>🍔 Productos</h1>
+                <button class="btn btn-primary" onclick="abrirModalProducto()">+ Nuevo Producto</button>
+            </div>
+
+            <div class="table-container">
+                <table id="tablaProductos">
+                    <thead>
+                        <tr>
+                            <th>Nombre</th>
+                            <th>Precio</th>
+                            <th>Categoría</th>
+                            <th>Disponible</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td colspan="5">Cargando...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- ==================== MODALES ==================== -->
+
+    <!-- Modal Zona -->
+    <div id="modalZona" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="cerrarModal('modalZona')">&times;</span>
+            <h2>Zona de Entrega</h2>
+            <form id="formZona" onsubmit="guardarZona(event)">
+                <input type="hidden" id="zonaId">
+                <input type="text" id="nombreZona" placeholder="Nombre de la zona *" required>
+                <textarea id="descripcionZona" placeholder="Descripción (opcional)" rows="3"></textarea>
+                <button type="submit" class="btn btn-primary">Guardar Zona</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Repartidor -->
+    <div id="modalRepartidor" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="cerrarModal('modalRepartidor')">&times;</span>
+            <h2>Repartidor</h2>
+            <form id="formRepartidor" onsubmit="guardarRepartidor(event)">
+                <input type="hidden" id="repartidorId">
+                <input type="text" id="nombreRepartidor" placeholder="Nombre completo *" required>
+                <input type="tel" id="telefonoRepartidor" placeholder="Teléfono">
+                <select id="zonaRepartidor" required>
+                    <option value="">Seleccionar zona *</option>
+                </select>
+                <select id="vehiculo" required>
+                    <option value="moto">Moto</option>
+                    <option value="bicicleta">Bicicleta</option>
+                    <option value="auto">Auto</option>
+                </select>
+                <label class="checkbox-label">
+                    <input type="checkbox" id="disponible" checked> Disponible
+                </label>
+                <button type="submit" class="btn btn-primary">Guardar Repartidor</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Pedido -->
+    <div id="modalPedido" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="cerrarModal('modalPedido')">&times;</span>
+            <h2>Pedido</h2>
+            <form id="formPedido" onsubmit="guardarPedido(event)">
+                <input type="hidden" id="pedidoId">
+
+                <h3 style="margin-top: 0;">Información del Cliente</h3>
+                <input type="text" id="cliente" placeholder="Nombre del cliente *" required>
+                <input type="tel" id="telefono" placeholder="Teléfono">
+                <input type="text" id="direccion" placeholder="Dirección de entrega *" required>
+                <select id="zonaPedido" required>
+                    <option value="">Seleccionar zona *</option>
+                </select>
+
+                <h3>Productos del Pedido</h3>
+                <div class="product-input-group">
+                    <select id="selectProducto" style="flex: 1;">
+                        <option value="">Seleccionar producto</option>
+                    </select>
+                    <input type="number" id="cantidadProducto" placeholder="Cant." min="1" value="1" required
+                        style="width: 80px;">
+                    <button type="button" class="btn btn-secondary" onclick="agregarProductoAPedido()">Agregar</button>
+                </div>
+
+                <ul id="productosSeleccionados" class="product-list">
+                    <li>No hay productos añadidos.</li>
+                </ul>
+                <p style="font-size: 0.9em; color: #666;"><strong>Nota:</strong> El total se calculará automáticamente
+                    en el servidor.</p>
+
+                <textarea id="notas" placeholder="Notas adicionales (opcional)" rows="3"></textarea>
+                <button type="submit" class="btn btn-primary">Guardar Pedido</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Producto -->
+    <div id="modalProducto" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="cerrarModal('modalProducto')">&times;</span>
+            <h2>Producto</h2>
+            <form id="formProducto" onsubmit="guardarProducto(event)">
+                <input type="hidden" id="productoId">
+                <input type="text" id="nombreProducto" placeholder="Nombre del producto *" required>
+                <input type="number" id="precio" placeholder="Precio *" step="0.01" min="0" required>
+                <input type="text" id="categoria" placeholder="Categoría (ej: Comida, Bebida)">
+                <textarea id="descripcionProducto" placeholder="Descripción (opcional)" rows="3"></textarea>
+                <label class="checkbox-label">
+                    <input type="checkbox" id="disponibleProducto" checked> Disponible para venta
+                </label>
+                <button type="submit" class="btn btn-primary">Guardar Producto</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+
+</html>
